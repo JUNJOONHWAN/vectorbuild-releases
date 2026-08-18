@@ -1,0 +1,19 @@
+VectorBuild modification and attribution notice
+================================================
+
+VectorBuild is an independent modification of Grok Build. It is not an
+official SpaceXAI or xAI release and is not endorsed by SpaceXAI or xAI.
+
+The upstream source copyright remains:
+
+  Copyright 2023-2026 SpaceXAI
+
+The upstream source and VectorBuild modifications are distributed under the
+Apache License, Version 2.0, in LICENSE. Material modifications are described
+in VECTORBUILD_CHANGES.md. Dependency and bundled-component attributions are
+provided in THIRD-PARTY-NOTICES, third_party/NOTICE, and component-specific
+notice files shipped with release packages.
+
+Grok, Grok Build, xAI, and SpaceXAI names and marks belong to their respective
+owners. The Apache License does not grant trademark permission. VectorBuild
+uses those names only to identify the upstream project and compatibility.

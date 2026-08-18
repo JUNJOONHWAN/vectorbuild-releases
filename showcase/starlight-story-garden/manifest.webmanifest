@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "별빛 이야기 정원",
+  "short_name": "별빛정원",
+  "description": "3–6살 아이를 위한 손끝 이야기 정원. 친구와 빛깔과 장소를 고르고 세 장면의 이야기를 만들어요. 자료는 이 기기에만 남아요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14182b",
+  "theme_color": "#14182b",
+  "categories": ["education", "kids", "entertainment"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314182b'/%3E%3Ccircle cx='256' cy='208' r='78' fill='%23f3d48a'/%3E%3Cpath d='M128 400c36-88 220-88 256 0' fill='%236dcaa0'/%3E%3Ccircle cx='392' cy='128' r='16' fill='%23f4e4c1'/%3E%3Ccircle cx='120' cy='156' r='10' fill='%23f4b8c5'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2314182b'/%3E%3Ccircle cx='256' cy='208' r='78' fill='%23f3d48a'/%3E%3Cpath d='M128 400c36-88 220-88 256 0' fill='%236dcaa0'/%3E%3Ccircle cx='392' cy='128' r='16' fill='%23f4e4c1'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14182b">
+  <meta name="color-scheme" content="dark">
+  <meta name="application-name" content="별빛 이야기 정원">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="별빛정원">
+  <meta name="description" content="3–6살 아이를 위한 별빛 이야기 정원. 친구와 빛깔과 장소를 고르고, 세 장면의 이야기를 만들어요. 모든 자료는 이 기기에만 남아요.">
+  <title>별빛 이야기 정원 · Starlight Story Garden</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314182b'/%3E%3Ccircle cx='32' cy='26' r='10' fill='%23f3d48a'/%3E%3Cpath d='M18 50c4-10 24-10 28 0' fill='%236dcaa0'/%3E%3Ccircle cx='48' cy='16' r='2' fill='%23f4e4c1'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기 · Skip to story</a>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="desk-art desk-art-left" aria-hidden="true"></div>
+  <div class="desk-art desk-art-right" aria-hidden="true"></div>
+
+  <div id="app" data-palette="twilight-berry" data-setting="moon-garden">
+    <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="chrome">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div class="brand-text">
+          <p class="brand-ko">별빛 이야기 정원</p>
+          <p class="brand-en">Starlight Story Garden</p>
+        </div>
+      </div>
+      <div class="chrome-actions">
+        <button type="button" id="btn-replay" class="icon-btn" aria-label="다시 듣기 Replay cue">
+          <span aria-hidden="true">↺</span>
+          <span class="btn-mini">다시</span>
+        </button>
+        <button type="button" id="btn-mute" class="icon-btn" aria-pressed="false" aria-label="소리 끄기 Mute">
+          <span aria-hidden="true" id="mute-icon">♪</span>
+          <span class="btn-mini" id="mute-label">소리</span>
+        </button>
+        <button type="button" id="btn-motion" class="icon-btn" aria-pressed="false" aria-label="차분한 움직임 Reduced motion">
+          <span aria-hidden="true">✧</span>
+          <span class="btn-mini" id="motion-label">움직임</span>
+        </button>
+        <button type="button" id="btn-parent" class="icon-btn parent-btn" aria-label="어른 설정, 길게 누르기 Parent settings, long press">
+          <span aria-hidden="true">✦</span>
+          <span class="btn-mini">어른</span>
+        </button>
+      </div>
+    </header>
+
+    <ol id="progress" class="progress" aria-label="이야기 걸음 Story steps"></ol>
+
+    <main id="main" class="stage-wrap" tabindex="-1">
+      <section id="view" class="view" aria-labelledby="view-title"></section>
+    </main>
+
+    <footer class="dock">
+      <p id="hint" class="hint"></p>
+      <div id="dock-actions" class="dock-actions"></div>
+    </footer>
+  </div>
+
+  <div id="burst" class="burst" hidden aria-hidden="true"></div>
+
+  <article id="print-card" class="print-card" hidden>
+    <h1>별빛 이야기 카드</h1>
+    <p class="print-en">Starlight Story Card</p>
+    <div id="print-body"></div>
+  </article>
+
+  <div id="parent-root" class="parent-root" hidden></div>
+
+  <noscript>
+    <p class="noscript">별빛 이야기 정원을 쓰려면 JavaScript가 필요해요. This garden needs JavaScript on this device.</p>
+  </noscript>
+  <script src="./app.js"></script>
+</body>
+</html>

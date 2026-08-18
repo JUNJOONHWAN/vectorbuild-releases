@@ -1,0 +1,23 @@
+{
+  "id": "./index.html",
+  "name": "공항 지상조업 디지털 트윈",
+  "short_name": "Airport Twin",
+  "description": "Pedagogical airport ground operations digital twin. Offline PWA.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b14'/%3E%3Cpath d='M8 28h48v4H8zm0 12h48v4H8z' fill='%234a5163'/%3E%3Cpath d='M12 20l40 12-40 12 8-12z' fill='%233ee0c5'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

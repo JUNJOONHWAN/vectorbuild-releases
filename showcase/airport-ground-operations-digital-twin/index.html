@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="공항 지상조업 디지털 트윈 — pedagogical airport ground operations twin. Offline PWA.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>공항 지상조업 디지털 트윈 · Airport Ground Operations Twin</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b14'/%3E%3Cpath d='M8 28h48v4H8zm0 12h48v4H8z' fill='%234a5163'/%3E%3Cpath d='M12 20l40 12-40 12 8-12z' fill='%233ee0c5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기 / Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <rect width="40" height="40" rx="8" fill="#122033"/>
+        <path d="M6 17h28v2.2H6zm0 8h28v2.2H6z" fill="#5b6578"/>
+        <path d="M8 12l24 8-24 8 5-8z" fill="#3ee0c5"/>
+      </svg>
+      <div class="brand-text">
+        <h1 id="app-title">공항 지상조업 디지털 트윈</h1>
+        <p class="tagline" id="app-tagline">Airport Ground Operations Twin · 교육용 모형</p>
+      </div>
+    </div>
+
+    <div class="clock-block" aria-hidden="false">
+      <div class="sim-clock" id="sim-clock">T+00:00</div>
+      <div class="wx-line" id="wx-line">시정 10 km · 풍속 8 kt</div>
+    </div>
+
+    <div class="top-controls">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" id="lang-ko" class="is-active" aria-pressed="true">한국어</button>
+        <button type="button" id="lang-en" aria-pressed="false">EN</button>
+      </div>
+      <div class="transport" role="group" aria-label="Simulation transport">
+        <button type="button" id="btn-start" class="primary" title="Space">시작</button>
+        <button type="button" id="btn-pause" title="Space">일시정지</button>
+        <button type="button" id="btn-step" title="Period">1분</button>
+        <button type="button" id="btn-reset" title="R">초기화</button>
+      </div>
+      <label class="speed-label">
+        <span id="lbl-speed">배속</span>
+        <select id="sel-speed" aria-describedby="lbl-speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="status-pill" class="status-pill" data-status="nominal">상태 · 안정</div>
+
+  <main id="main">
+    <section class="surface-panel" aria-labelledby="surface-heading">
+      <div class="panel-head">
+        <h2 id="surface-heading">공항 표면</h2>
+        <p class="muted" id="surface-sub">활주로 · 유도로 · 주기장 · 조업 차량</p>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="airport-canvas" width="1200" height="640" role="img" aria-labelledby="surface-heading canvas-desc"></canvas>
+        <p id="canvas-desc" class="visually-hidden">
+          두 개의 평행 활주로, 유도로, 게이트, 항공기와 지상조업 차량이 움직이는 교육용 공항 평면도입니다.
+        </p>
+      </div>
+      <div class="legend" id="legend">
+        <h3 id="legend-title">범례</h3>
+        <ul>
+          <li><span class="swatch ac"></span><span data-i18n="legAircraft">항공기</span></li>
+          <li><span class="swatch tug"></span><span data-i18n="legTug">토잉카</span></li>
+          <li><span class="swatch fuel"></span><span data-i18n="legFuel">급유</span></li>
+          <li><span class="swatch bag"></span><span data-i18n="legBag">수하물</span></li>
+          <li><span class="swatch cat"></span><span data-i18n="legCat">케이터링</span></li>
+          <li><span class="swatch ice"></span><span data-i18n="legIce">제빙</span></li>
+          <li><span class="swatch rw"></span><span data-i18n="legRw">활주로</span></li>
+          <li><span class="swatch tx"></span><span data-i18n="legTx">유도로</span></li>
+          <li><span class="swatch gt"></span><span data-i18n="legGt">게이트</span></li>
+          <li><span class="swatch cf"></span><span data-i18n="legCf">상충 경고</span></li>
+        </ul>
+      </div>
+      <div class="incident-bar" role="group" aria-label="Incident injection">
+        <span class="incident-label" id="lbl-incidents">사건 주입</span>
+        <button type="button" id="inc-runway" aria-pressed="false">활주로 폐쇄</button>
+        <button type="button" id="inc-gate" aria-pressed="false">게이트 장애</button>
+        <button type="button" id="inc-vehicle" aria-pressed="false">지상차량 상충</button>
+      </div>
+    </section>
+
+    <aside class="ops-aside" aria-labelledby="kpi-heading">
+      <section class="kpi-panel">
+        <h2 id="kpi-heading">실시간 KPI</h2>
+        <div class="kpi-grid" id="kpi-grid"></div>
+      </section>
+
+      <section class="control-panel" aria-labelledby="ctrl-heading">
+        <h2 id="ctrl-heading">운영 변수</h2>
+        <div class="presets" role="group" aria-label="Presets">
+          <button type="button" data-preset="normal">정상</button>
+          <button type="button" data-preset="fog">안개</button>
+          <button type="button" data-preset="storm">뇌우</button>
+          <button type="button" data-preset="peak">피크 뱅크</button>
+        </div>
+        <form id="param-form" class="param-form"></form>
+      </section>
+    </aside>
+
+    <section class="board-panel" aria-labelledby="board-heading">
+      <div class="panel-head">
+        <h2 id="board-heading">운항 · 턴어라운드 보드</h2>
+        <label class="search-label">
+          <span class="visually-hidden" id="lbl-search">콜사인 검색</span>
+          <input id="flight-search" type="search" autocomplete="off" placeholder="콜사인 검색 / Search callsign" aria-labelledby="lbl-search">
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table class="board-table">
+          <thead>
+            <tr>
+              <th scope="col" id="th-call">콜사인</th>
+              <th scope="col" id="th-st">상태</th>
+              <th scope="col" id="th-gt">게이트</th>
+              <th scope="col" id="th-eta">ETA</th>
+              <th scope="col" id="th-etd">ETD</th>
+              <th scope="col" id="th-delay">지연 원인</th>
+              <th scope="col" id="th-prog">진행</th>
+            </tr>
+          </thead>
+          <tbody id="board-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tools-panel" aria-labelledby="tools-heading">
+      <h2 id="tools-heading">스냅샷 · 타임라인 · 저장</h2>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3 id="ab-heading">A/B 비교</h3>
+          <div class="ab-actions">
+            <button type="button" id="snap-a">스냅샷 A</button>
+            <button type="button" id="snap-b">스냅샷 B</button>
+            <button type="button" id="snap-clear">비교 지우기</button>
+          </div>
+          <div id="ab-table" class="ab-table" role="region" aria-labelledby="ab-heading"></div>
+        </div>
+        <div class="tool-card">
+          <h3 id="tl-heading">사건 타임라인</h3>
+          <ol id="timeline" class="timeline" reversed></ol>
+        </div>
+        <div class="tool-card">
+          <h3 id="io-heading">내보내기 · 로컬 저장</h3>
+          <div class="io-actions">
+            <button type="button" id="btn-export">JSON 내보내기</button>
+            <button type="button" id="btn-save">로컬 저장</button>
+            <button type="button" id="btn-restore">불러오기</button>
+          </div>
+          <p class="muted" id="io-note">브라우저 localStorage에만 저장됩니다. 네트워크로 전송되지 않습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-panel" aria-labelledby="explain-heading">
+      <h2 id="explain-heading">인과 설명 · 모형 한계</h2>
+      <p class="disclaimer" id="disclaimer">
+        이 화면은 <strong>교육용 결정론 모형</strong>입니다. 실제 관제, 안전관리, 운항통제, 지상조업 의사결정 도구가 아닙니다.
+        활주로 용량·시정·조업 인력 관계는 단순화된 단조성 규칙으로 계산되며, 기상레이더·A-SMGCS·항공사 스케줄·승객 연결 실측을 사용하지 않습니다.
+      </p>
+      <ul id="explain-list" class="explain-list"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p id="foot-copy">Airport Ground Operations Twin · 정적 오프라인 PWA · 외부 요청 없음</p>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

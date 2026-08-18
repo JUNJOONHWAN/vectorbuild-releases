@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="화산 동역학 실험실 — Volcano Dynamics Lab. Educational magma-physics instrument." />
+  <title>화산 동역학 실험실 · Volcano Dynamics Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#console">본문으로 건너뛰기 · Skip to console</a>
+
+  <header class="masthead">
+    <div class="masthead-brand">
+      <p class="eyebrow">관측 콘솔 · Observational console</p>
+      <h1>화산 동역학 실험실 <span lang="en">Volcano Dynamics Lab</span></h1>
+      <p class="tagline">교육용 결정론 모델 · Pedagogical deterministic instrument — 예보가 아닙니다</p>
+    </div>
+    <div class="masthead-meta">
+      <p class="badge" role="note">교육 전용 · Educational only</p>
+      <p class="clock" id="wall-clock" aria-live="polite">T+0.0 s</p>
+    </div>
+  </header>
+
+  <main id="console" class="console">
+    <section class="viewport-stack" aria-label="시각 계측 Visual instruments">
+      <article class="instrument" aria-labelledby="section-title">
+        <header class="instrument-head">
+          <h2 id="section-title">단면도 · Cross-section</h2>
+          <p class="instrument-sub" id="section-caption">마그마방–화도–분화구 · Chamber, conduit, crater</p>
+        </header>
+        <div class="canvas-frame">
+          <canvas id="section-canvas" width="720" height="520" role="img" aria-labelledby="section-title section-caption"></canvas>
+        </div>
+      </article>
+
+      <article class="instrument" aria-labelledby="map-title">
+        <header class="instrument-head">
+          <h2 id="map-title">재해 지도 · Hazard map</h2>
+          <p class="instrument-sub" id="map-caption">풍하 화산재 · 용암 · 화쇄류 · Ash, lava, pyroclastic flow</p>
+        </header>
+        <div class="canvas-frame">
+          <canvas id="map-canvas" width="720" height="520" role="img" aria-labelledby="map-title map-caption"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="transport" aria-label="시뮬레이션 제어 Simulation transport">
+      <div class="phase-block">
+        <div class="phase-meta">
+          <p class="kicker">위상 · Phase</p>
+          <p class="phase-name" id="phase-label">불안기 · Unrest</p>
+        </div>
+        <ol class="timeline" id="phase-timeline">
+          <li data-phase="unrest" class="is-active">불안기<span lang="en">Unrest</span></li>
+          <li data-phase="ascent">상승<span lang="en">Ascent</span></li>
+          <li data-phase="fragment">파쇄/분출<span lang="en">Frag./effusion</span></li>
+          <li data-phase="climax">절정<span lang="en">Climax</span></li>
+          <li data-phase="waning">쇠퇴<span lang="en">Waning</span></li>
+        </ol>
+      </div>
+      <div class="transport-actions">
+        <button type="button" id="btn-toggle" class="primary">시작 · Start</button>
+        <button type="button" id="btn-step">한 단계 · Step</button>
+        <button type="button" id="btn-reset">초기화 · Reset</button>
+        <label class="speed-label">
+          <span>속도 · Speed</span>
+          <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1" />
+          <output id="speed-out" for="speed">×1.0</output>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel controls" aria-labelledby="controls-title">
+      <div class="panel-head">
+        <h2 id="controls-title">입력 파라미터 · Inputs</h2>
+        <div class="presets" role="group" aria-label="화산 유형 프리셋 Edifice presets">
+          <button type="button" data-preset="shield">순상화산 · Shield</button>
+          <button type="button" data-preset="stratovolcano">성층화산 · Strato</button>
+          <button type="button" data-preset="caldera">칼데라 · Caldera</button>
+        </div>
+      </div>
+      <div class="slider-grid" id="slider-grid"></div>
+    </section>
+
+    <section class="panel readouts" aria-labelledby="readouts-title">
+      <h2 id="readouts-title">실시간 산출 · Live outputs</h2>
+      <div class="readout-grid" id="readout-grid"></div>
+      <p class="status-line" id="status-line" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel compare" aria-labelledby="compare-title">
+        <div class="panel-head">
+          <h2 id="compare-title">A/B 시나리오 · Scenario compare</h2>
+          <div class="compare-actions">
+            <button type="button" id="btn-snap">A로 스냅샷 · Snapshot A</button>
+            <button type="button" id="btn-clear-ab">비교 지우기 · Clear</button>
+          </div>
+        </div>
+        <p class="hint" id="compare-hint">현재 상태를 A로 고정한 뒤 입력을 바꿔 B와 비교합니다.</p>
+        <div class="ab-chart" id="ab-chart" aria-live="polite"></div>
+      </article>
+
+      <article class="panel story" aria-labelledby="story-title">
+        <h2 id="story-title">인과 설명 · Causal story</h2>
+        <div id="story-body" class="story-body"></div>
+        <aside class="disclaimer" id="disclaimer">
+          <strong>안전 고지 · Safety disclaimer.</strong>
+          이 실험실은 교육용 단순 모형입니다. 실제 화산 예보, 대피, 위험 평가에 사용하지 마십시오.
+          This instrument is educational only and is not a forecast or an official hazard assessment.
+        </aside>
+      </article>
+    </section>
+
+    <footer class="lab-foot">
+      <button type="button" id="btn-export">JSON 내보내기 · Export JSON</button>
+      <p>결정론 API · <code>window.VolcanoLab.simulate</code> · 단축키 Space / . / R · 네트워크 요청 없음</p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
