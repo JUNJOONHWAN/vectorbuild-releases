@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VectorBuild 1.2.16 Scalar 공항 앱 관찰 보고서</title>
+  <style>
+    :root { color-scheme: dark; --bg:#08111d; --panel:#111e2d; --line:#29405a; --text:#edf5ff; --muted:#aabbd0; --ok:#69dfa8; --warn:#ffd166; --miss:#ff8a8a; --accent:#7ad7ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(1040px,calc(100% - 32px)); margin:0 auto; padding:48px 0 64px; }
+    h1 { margin:.15em 0 .35em; font-size:clamp(2rem,6vw,4.25rem); line-height:1.04; letter-spacing:-.04em; }
+    h2 { margin:2.2rem 0 .8rem; font-size:1.35rem; }
+    p { max-width:78ch; }
+    .eyebrow { color:var(--accent); font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+    .lead { color:var(--muted); font-size:1.12rem; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:28px 0; }
+    .card, .panel { border:1px solid var(--line); background:var(--panel); border-radius:14px; padding:18px; }
+    .card b { display:block; margin-bottom:8px; font-size:.82rem; letter-spacing:.05em; }
+    .ok b { color:var(--ok); } .warn b { color:var(--warn); } .miss b { color:var(--miss); }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:11px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--muted); font-size:.85rem; }
+    code { color:#d8eeff; background:#0a1624; padding:.1em .35em; border-radius:5px; }
+    ol.timeline { margin:0; padding-left:1.4rem; }
+    .roots { display:grid; grid-template-columns:repeat(2,1fr); gap:8px 20px; padding:0; list-style:none; }
+    .roots li { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:7px 0; }
+    .note { border-left:4px solid var(--warn); padding:12px 16px; background:#241f12; }
+    footer { color:var(--muted); margin-top:42px; font-size:.9rem; }
+    @media (max-width:760px) { main { width:min(100% - 22px,1040px); padding-top:28px; } .grid { grid-template-columns:1fr 1fr; } .roots { grid-template-columns:1fr; } table { font-size:.9rem; } }
+    @media (max-width:430px) { .grid { grid-template-columns:1fr; } th,td { padding:9px 6px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">VectorBuild 1.2.16 · Partial benchmark evidence</div>
+  <h1>앱은 만들어졌지만<br>Scalar 점수 전 중단</h1>
+  <p class="lead">공항 운영 PWA 구현과 Scalar 평가 시작은 관찰됐습니다. 그러나 첫 평가 라운드가 닫히지 않아 점수·갭·백드리프트·재주입 성공을 주장할 수 없습니다.</p>
+
+  <section class="grid" aria-label="핵심 상태">
+    <article class="card ok"><b>구현 관찰</b>6파일 오프라인 PWA</article>
+    <article class="card ok"><b>Scalar 시작</b>10개 동적 루트 초기화</article>
+    <article class="card miss"><b>점수 미생성</b>rounds 0 · scores 0</article>
+    <article class="card warn"><b>중단 원인</b>TUI 관찰, API 로그 미확증</article>
+  </section>
+
+  <h2>관찰 타임라인</h2>
+  <section class="panel">
+    <ol class="timeline">
+      <li><strong>2026-08-19 18:51:24Z</strong> — Primary 실행 이벤트 시작</li>
+      <li><strong>19:10:13Z</strong> — 독립 Scalar evaluator 실행 시작</li>
+      <li><strong>19:10:15Z</strong> — Primary의 마지막 기록 이벤트</li>
+      <li><strong>19:11:07Z</strong> — evaluator의 마지막 기록 이벤트. <code>scalar_close_round</code> 없음</li>
+    </ol>
+  </section>
+
+  <h2>애플리케이션 검증</h2>
+  <div class="panel">
+    <table>
+      <thead><tr><th>항목</th><th>관찰값</th><th>판정</th></tr></thead>
+      <tbody>
+        <tr><td>산출물</td><td>README, HTML, JS, CSS, manifest, service worker · 총 85,591 bytes</td><td>확인</td></tr>
+        <tr><td>운영 화면</td><td>KPI 8, flights 16, legend 12, canvas 존재</td><td>확인</td></tr>
+        <tr><td>데스크톱</td><td>처리량 37.544, explanations 8, 가로 overflow 없음</td><td>확인</td></tr>
+        <tr><td>모바일 390px</td><td>viewport 폭 일치, KPI 8, canvas 186.08px, 컨트롤 높이 44px</td><td>확인</td></tr>
+        <tr><td>접근성·입력</td><td>키보드 pause 작동, 2px visible focus, 예외 없음</td><td>확인</td></tr>
+        <tr><td>오프라인 위생</td><td>외부 script/link 요청 없음</td><td>확인</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Evaluator가 파생한 품질 루트</h2>
+  <section class="panel">
+    <ul class="roots">
+      <li><span>surface-twin</span><strong>1.20</strong></li>
+      <li><span>animated-ops</span><strong>1.10</strong></li>
+      <li><span>flight-board</span><strong>1.00</strong></li>
+      <li><span>ops-controls</span><strong>1.15</strong></li>
+      <li><span>live-kpis</span><strong>1.05</strong></li>
+      <li><span>compare-persist</span><strong>1.00</strong></li>
+      <li><span>public-api</span><strong>1.25</strong></li>
+      <li><span>bilingual-ui</span><strong>0.95</strong></li>
+      <li><span>responsive-a11y</span><strong>1.10</strong></li>
+      <li><span>pwa-hygiene</span><strong>1.00</strong></li>
+    </ul>
+    <p class="lead">개수와 항목은 고정값이 아니라 해당 앱 요구사항에서 파생됐습니다. 기본 목표는 각 루트 90 이상, 중요도 가중 평균 90 이상입니다.</p>
+  </section>
+
+  <h2>이번 실행에서 증명되지 않은 것</h2>
+  <section class="panel miss">
+    <table>
+      <tbody>
+        <tr><th>Scalar 라운드</th><td>0개</td></tr>
+        <tr><th>루트별 점수</th><td>없음</td></tr>
+        <tr><th>가중 평균</th><td>없음</td></tr>
+        <tr><th>gap / delta / backdrift / priority</th><td>없음</td></tr>
+        <tr><th>Primary 재주입 후 개선</th><td>증명되지 않음</td></tr>
+        <tr><th>90점 통과 / 95점 Scalar handoff</th><td>주장 불가</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <h2>Rate limit 해석</h2>
+  <p class="note">Qwen TUI에는 <code>Weekly limit left: 0%</code>가 표시됐습니다. 다만 저장된 벤치 이벤트에는 429 또는 quota 오류가 기록되지 않았습니다. 따라서 “주간 한도 소진 상태에서 평가가 끝나지 않았다”는 관찰은 보고하지만, 이를 API 로그로 확정된 단일 중단 원인으로 표현하지 않습니다.</p>
+
+  <footer>Generated from the persisted VectorBuild benchmark run and Scalar SQLite ledger · 2026-08-20 KST</footer>
+</main>
+</body>
+</html>
