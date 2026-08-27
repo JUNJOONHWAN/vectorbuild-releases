@@ -1,58 +1,93 @@
-# VectorBuild v1.2.0-vectorbuild.16
+# VectorBuild v1.2.0-vectorbuild.19
 
-Vector + Scalar adaptive quality release with external-embedding reliability
-fixes. All three packages were produced from authoritative source tag
-`v1.2.0-vectorbuild.16`, commit
-`29cb9f54526574a77e0e1154778188aa145b160c`.
+Public catch-up release containing the v18 Native Gateway recovery changes and
+the v19 optional Scalar/Ossature package contract. All platform archives are
+byte-identical to the validated authoritative v19 release at source commit
+`d8bbd193f74e3d4a2af6d0ad0a18552363ae8115`.
 
-## Vector + Scalar
+## Native Gateway and compaction fixes inherited from v18
 
-- Installs and enables the isolated Scalar MCP and fresh `scalar-evaluator` on
-  macOS, Linux, and Windows packages.
-- Keeps one external user prompt while allowing repeated internal
-  `Vector implementation -> Scalar evaluation -> priority reinjection` passes.
-- Uses a balanced default handoff gate: every dynamically derived root must be
-  at least 90 and the importance-weighted average must be at least 90.
-- Supports steer-aware policy revisions for tighter, looser, or focused work.
-  Criteria remain frozen; targets and importance weights require a recorded
-  rationale, and any target below 90 requires a concrete concession reason.
-- Scalar blocks the next Vector sampling pass while evaluation is active.
-  Scalar handoff does not end the Vector session or modify Vector Memory.
+- Native Codex and Native OpenCode compaction requests omit unsupported
+  `temperature`; ordinary inference sampling is unchanged.
+- The Codex app-server JSONL limit derives from twice the public 8 MiB request
+  limit instead of rejecting valid large-context requests at a 1 MiB boundary.
+- Pending tool-call replay fingerprints the complete Responses request.
+- Byte-identical retries replay the pending tool call without another paid
+  inference.
+- If compaction rewrites history under the same turn binding, the Gateway starts
+  fresh inference instead of replaying a stale pre-compaction tool call.
+- The behavior is shared by Native Codex and Native OpenCode without changing
+  provider authentication, model routing, or ordinary continuation.
 
-## External embeddings and KNN
+## Optional Scalar and Ossature package contract
 
-- Adds embedding request `batch_size` configuration, default 32 and clamped to
-  1 through 32, so CPU-backed Ollama can use smaller batches such as 8.
-- Extends the loopback embedding status probe from 3 seconds to 15 seconds to
-  avoid premature BM25-only status under contention.
-- Reports KNN only after a correctly dimensioned embedding and successful
-  sqlite-vec probe.
-- Documents Ollama `qwen3-embedding:0.6b` as 1024D. Model context length remains
-  separate; `262144` is valid only when the selected inference server exposes
-  it.
+- Includes Scalar and external pinned `vectorbuild-ossature-mcp v0.3.0` in all
+  three platform packages.
+- Registers both MCPs disabled by default and preserves existing configuration.
+- Pins the Ossature bundle SHA-256 to
+  `bee9a97a4743e5e52851ce76fba286cb3033b3dafa61cc38c5e28186191e0289`
+  and upstream commit `47dc2af02afea4d705e4eb2f336092bcbe5c5c12`.
+- Keeps SMD/AMD/VMD canonical and limits Ossature to bounded local operations.
+- TodoGate remains the only global NEXT/DONE authority. Vector Memory remains
+  evidence memory, VectorBuild performs final verification, and immutable
+  Receipt remains final evidence.
+- Every component uses the currently selected session model. v19 adds no Qwen,
+  Luna, or subcomponent model pin.
 
-## Focused release validation
+## Quiet OFF behavior
 
-- Scalar Python: 17/17 passed
-- Scalar Rust host hook: 9/9 passed
-- Runtime status probe: 11/11 passed
-- Embedding batch config: 1/1 passed
-- Prebuilt packaging: 11/11 passed
-- Packaging shell test, format, diff, and shell syntax: passed
-- macOS arm64, Linux arm64, and Windows x86_64 archives: aggregate SHA-256 passed
-- CycloneDX package/source SBOMs and release provenance generated
+- Disabled Scalar does not start an evaluator, wait for one, or print Scalar
+  score/status/failure annotations during ordinary work.
+- Installers add one compact summary only when creating new disabled sections.
+- Explicit MCP status and doctor commands continue to show registrations.
 
-The prior multi-hour benchmark was not repeated for this quick release.
-Physical Windows runtime execution remains the explicit post-release platform
-gate. Packages are unsigned and not notarized; verify
-`SHA256SUMS-public.txt` before installation.
+## Benchmark summary
 
-## Scalar airport observation
+### Assignment Studio, Luna low
 
-The airport run produced and functionally checked a six-file offline PWA, and
-Scalar initialized ten dynamic roots. The evaluator did not close its first
-round, leaving the Scalar ledger with zero rounds and zero scores. Therefore
-this release makes no per-root, weighted-average, gap/backdrift, 90-point pass,
-or 95-point handoff claim from that run. Qwen TUI showed weekly limit 0%, but
-the persisted event stream contains no explicit 429/quota event; rate-limit
-causality is reported as TUI-observed rather than API-log-proven.
+- Ossature only: 49/50, 184.78 seconds.
+- Scalar + Ossature: 49/50, 395.78 seconds.
+- Both-on added deeper review and backdrift evidence but no score increase.
+
+### Airport Ground Operations Twin, Luna low
+
+| Condition | Official /100 | Lexical adjustment | Time | Turns | Input tokens |
+|---|---:|---:|---:|---:|---:|
+| Both OFF | 81 | 95 | 287.950 s | 19 | 63,365 |
+| Ossature only | 83 | 94 | 301.040 s | 32 | 123,578 |
+| Scalar only | 83 | 97 | 2,147.141 s | 306 | 5,139,975 |
+| Scalar + Ossature | 83 | 94 | 1,271.474 s | 165 | 1,792,173 |
+
+The lexical adjustment only repairs confirmed evaluator misses. It does not
+replace the official score and is not a code-quality score.
+
+The final audit covered 24 unique files, eight screenshots, and 4,096 API
+boundary calls. Ossature-only had the best practical balance; Scalar-only had
+the strongest lifecycle but produced a negative KPI in 400/1,024 boundary
+combinations; both-on had the strongest visual/model surface but reset/restore
+state desynchronization; both-off remained the simplest baseline. These are
+generated-app findings, not VectorBuild runtime defects.
+
+## Selection guidance
+
+- Default: both optional MCPs OFF.
+- Practical structured-build opt-in: Ossature only.
+- Unlimited time/tokens: Scalar only can pursue a higher refinement ceiling,
+  but independent deterministic and browser verification remains mandatory.
+- Both-on is an explicit deep-review mode, not a guaranteed best-quality path.
+
+## Distribution and verification
+
+- Three platform archives and four checksum files are promoted without rebuild
+  from the validated v19 release.
+- Packages are unsigned and not notarized. Verify SHA-256 before use.
+- Publication does not stop existing VectorBuild tasks; installation affects
+  new processes.
+
+## Reports and evidence
+
+- [Detailed Korean benchmark summary](https://github.com/JUNJOONHWAN/vectorbuild-releases/blob/main/docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md)
+- [Screenshot-rich full HTML audit](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
+- [Full audit evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip)
+- [Benchmark receipt JSON](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/benchmark-receipt.json)
+- [Deep app audit JSON](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/deep-app-audit.json)

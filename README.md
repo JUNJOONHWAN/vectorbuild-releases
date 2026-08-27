@@ -1,99 +1,136 @@
-# VectorBuild 1.2
+# VectorBuild 1.2 public releases
 
 VectorBuild is a task-oriented coding harness built on Grok Build. This public
-distribution repository contains verified release packages, checksums,
-CycloneDX SBOMs, benchmark reports, and runnable showcase applications. The
-release packages are built from the tagged source in the single authoritative
-`vectorbuild` source repository; this repository is distribution-only.
+distribution repository contains verified platform packages, checksums,
+benchmark reports, and runnable showcase applications. Source development and
+release builds are performed in the authoritative VectorBuild source repository;
+this repository is distribution-only.
 
-## Latest release
+## Latest release: v1.2.0-vectorbuild.19
 
-[`v1.2.0-vectorbuild.16`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.16)
-is built on one Mac arm64 host for:
+[`v1.2.0-vectorbuild.19`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19)
+is available for macOS arm64, Linux arm64, and Windows x86_64.
 
-- macOS arm64
-- Linux arm64
-- Windows x86_64
+The three archives are the same validated artifacts published by the
+authoritative release. Download the archive for your platform together with its
+platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19.txt`.
 
-The Linux and Windows packages are cross-built on Mac. No GitHub-hosted runner
-and no DGX build is used. Download the package for your platform together with
-`SHA256SUMS-public.txt`, then verify it before extraction. The release also
-provides package and source CycloneDX SBOMs plus `RELEASE-PROVENANCE.json`.
+The packages are currently unsigned and are not Apple-notarized or Windows
+code-signed. SHA-256 verification is therefore required before extraction.
 
-The binaries are currently distributed without Apple notarization or Windows
-code signing because no release signing identity is configured. SHA-256 and
-SBOM verification are therefore mandatory.
+## What changed after the prior public 17e release
 
-## Vector + Scalar quality backdrift
+Public v19 includes both the v18 Native Gateway recovery work and the v19
+optional-MCP packaging work.
 
-VectorBuild 1.2.16 installs and enables an isolated Scalar MCP and a fresh
-`scalar-evaluator`. A single user prompt may drive repeated internal passes:
+### Native Gateway, compaction, and recovery
 
-`Vector implementation -> turn-end hook -> Scalar evaluation -> gap/backdrift ledger -> priority reinjection -> same Vector loop`
+- Native Codex and Native OpenCode compaction requests omit unsupported
+  `temperature` fields while ordinary inference keeps its sampling defaults.
+- The Codex app-server JSONL envelope accepts valid large-context requests that
+  already passed the public 8 MiB gateway boundary.
+- Pending tool-call replay fingerprints the complete Responses request. A
+  byte-identical retry replays safely, while history rewritten by compaction
+  starts fresh inference instead of looping on a stale tool call.
+- Provider authentication, model selection, and ordinary tool-output
+  continuation retain their existing contracts.
 
-The default handoff condition requires every dynamically derived quality root
-to score at least 90 and the importance-weighted average to be at least 90.
-Tighter, looser, or focused steering can revise targets and weights, while the
-criteria remain frozen. Relaxing any root below 90 requires a recorded,
-concrete concession reason naming the more important competing concern.
-Scalar handoff stops only Scalar evaluation and injection; the Vector session
-and Vector Memory continue independently.
+### Scalar and Ossature are included but default OFF
 
-## External embeddings and KNN
+v19 packages both optional MCPs on all three platforms and registers both with
+`enabled = false` on a fresh installation.
 
-The release supports configurable external embedding batches from 1 through 32
-(default 32) and uses a 15-second loopback probe to avoid falsely reporting
-BM25-only mode during temporary Ollama contention. KNN is reported only after a
-non-empty, correctly dimensioned embedding and a successful sqlite-vec probe.
+- **Scalar** performs quality, gap, and backdrift review only when TodoGate is
+  entering a real internal continuation.
+- **Ossature** keeps SMD/AMD/VMD canonical and provides bounded validate, audit,
+  compile-unit, and unit-local verify/fix operations.
+- Ossature remains an external pinned package. Its implementation is not copied
+  into VectorBuild core.
+- TodoGate remains the sole NEXT/DONE authority, Vector Memory remains evidence
+  memory, VectorBuild performs final verification, and immutable Receipt remains
+  final evidence.
+- Primary, task, subagent, Scalar evaluator, and Ossature-guided work use the
+  same model selected for the VectorBuild session. v19 adds no component model
+  pin.
+- Disabled Scalar does not start or wait for an evaluator and prints no Scalar
+  score/status annotations during ordinary work.
 
-For Ollama, `qwen3-embedding:0.6b` is documented as a 1024-dimensional external
-embedding model. Embedding dimensions and inference-model context length are
-separate settings: `262144` should be configured only when the selected model
-server actually exposes that context length. Packages continue to include the
-offline 384-dimensional `multilingual-e5-small` fallback.
+Existing operator-owned Scalar and Ossature configuration is preserved.
+Explicit MCP status and doctor commands still show disabled registrations.
 
-## Benchmark
+## Luna low result summary
 
-The fixed seven-task Grok 4.6 medium evaluation reports:
+Two one-prompt benchmarks measured different products and must not be merged
+into one score.
 
-| Metric | Grok Build | VectorBuild | VectorBuild delta |
-|---|---:|---:|---:|
-| Mean quality | 96.71 | 97.14 | +0.43 |
-| Wall time | 5,455.71 s | 4,901.89 s | -10.15% |
-| Cost | $1.42049 | $1.10813 | -21.99% |
-| Tokens | 10,586,963 | 7,927,682 | -25.12% |
-| Model calls | 150 | 134 | -10.67% |
+### Assignment Studio
 
-Read the self-contained Korean report:
-[`GROK46_GROKBUILD_VS_VECTORBUILD_SEVEN_TASK_20260818.ko.html`](docs/GROK46_GROKBUILD_VS_VECTORBUILD_SEVEN_TASK_20260818.ko.html).
-It includes quantitative results, detailed qualitative/code review, and
-embedded screenshots of the three showcase applications. The multi-hour suite
-was not rerun for the 1.2.16 quick release.
+| Condition | Independent score | Time | Main turns | Main input tokens |
+|---|---:|---:|---:|---:|
+| Ossature only | 49/50 | 184.78 s | 67 | 269,304 |
+| Scalar + Ossature | 49/50 | 395.78 s | 81 | 381,315 |
 
-### Scalar airport observation
+Both-on added five Scalar review tasks and recovered a recorded UX backdrift,
+but did not raise the independent product score.
 
-The 1.2.16 airport-app run verified a six-file offline PWA and initialization
-of ten dynamically derived Scalar roots. It stopped before the evaluator closed
-its first round, so there are no persisted Scalar scores, weighted average,
-backdrift priorities, or 90/95-point claims. The Qwen TUI showed its weekly
-limit at 0%, while the persisted event stream did not record an explicit 429.
-See the [rate-limit interruption report](docs/SCALAR_AIRPORT_RATE_LIMIT_PARTIAL_20260820.ko.html)
-for the observed/missing evidence split.
+### Airport Ground Operations Twin
 
-## Showcase applications
+The same Luna low model, one external prompt, Vector Mode ON, and no CLI turn
+cap were used in all four conditions.
 
+| Condition | Official /100 | Lexical adjustment | Time | Turns | Input tokens |
+|---|---:|---:|---:|---:|---:|
+| Both OFF | 81 | 95 | 287.950 s | 19 | 63,365 |
+| Ossature only | 83 | 94 | 301.040 s | 32 | 123,578 |
+| Scalar only | 83 | 97 | 2,147.141 s | 306 | 5,139,975 |
+| Scalar + Ossature | 83 | 94 | 1,271.474 s | 165 | 1,792,173 |
+
+The adjusted values repair confirmed evaluator word-matching misses for Korean
+KPI labels, legends, and select presets. They are not code-quality scores. A
+separate result audit read 24 unique files, reviewed eight desktop/mobile
+captures, and executed 4,096 public-API boundary combinations.
+
+- **Ossature only** had the best practical quality/cost balance, but its
+  generated app still needed gate-utilization scaling, clock cleanup, and
+  seed-contract fixes.
+- **Scalar only** had the strongest accessibility and state lifecycle, but 400
+  of 1,024 boundary combinations produced at least one negative KPI.
+- **Both on** had the strongest visual identity and public model formula, but
+  reset/restore left controls out of sync with internal state and one clock
+  interval survived reset.
+- **Both off** was the lowest-cost stable baseline, with a less faithful demand
+  formula and mutable public API objects.
+
+These are generated-app findings, not VectorBuild runtime defect claims.
+
+Read the detailed Korean summary in
+[`docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md`](docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md).
+The release also provides the
+[screenshot-rich HTML audit](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
+and its
+[evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
+
+## Recommended defaults
+
+- Fresh installation: Scalar OFF, Ossature OFF.
+- Practical structured-build opt-in: Ossature only, followed by VectorBuild
+  final verification and Receipt.
+- If time and tokens are effectively unlimited: Scalar only can explore a
+  higher refinement ceiling, but deterministic boundary and browser gates must
+  override Scalar's internal score.
+- Scalar + Ossature is not automatically best. In both measured tasks it added
+  review cost without increasing the independent score.
+
+## Existing reports and showcase apps
+
+- [Grok Build vs VectorBuild seven-task report](docs/GROK46_GROKBUILD_VS_VECTORBUILD_SEVEN_TASK_20260818.ko.html)
+- [Scalar airport rate-limit observation](docs/SCALAR_AIRPORT_RATE_LIMIT_PARTIAL_20260820.ko.html)
 - [Volcano Dynamics Lab](showcase/volcano-dynamics-lab/index.html)
 - [Airport Ground Operations Digital Twin](showcase/airport-ground-operations-digital-twin/index.html)
 - [Starlight Story Garden](showcase/starlight-story-garden/index.html)
 
-Each application is a static web app. Open its `index.html` locally or serve the
+Each showcase is a static web app. Open `index.html` locally or serve the
 repository with any static file server.
-
-## Native runtimes
-
-The release includes the loopback Native gateway for subscription-authenticated
-Codex and OpenCode integrations. Physical Windows runtime validation remains a
-post-download platform gate.
 
 ## License and security
 
