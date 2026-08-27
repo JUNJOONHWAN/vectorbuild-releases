@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VectorBuild v19 · Ossature → Scalar 최종 전략</title>
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; }
+    :root {
+      --ink: #162033;
+      --muted: #637087;
+      --paper: #f7f8fb;
+      --line: #dce2eb;
+      --oss: #126b5b;
+      --oss-soft: #e5f5f0;
+      --scalar: #7650a8;
+      --scalar-soft: #f0eafa;
+      --vector: #235ca8;
+      --vector-soft: #e9f1fc;
+      --accent: #ffb148;
+    }
+    html, body { margin: 0; background: #e8ebf1; color: var(--ink); }
+    body { font-family: Inter, Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      margin: 0 auto;
+      padding: 9mm 10mm 8mm;
+      background:
+        radial-gradient(circle at 93% 3%, rgba(118,80,168,.10), transparent 24%),
+        radial-gradient(circle at 4% 97%, rgba(18,107,91,.09), transparent 25%),
+        var(--paper);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 4mm;
+    }
+    header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .eyebrow { color: var(--vector); font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 1.5mm 0 0; font-size: 24px; line-height: 1.08; letter-spacing: -.04em; }
+    .meta { text-align: right; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .verdict {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 4mm;
+      padding: 3.2mm 4mm;
+      border: 1px solid #cbd6e5;
+      border-left: 4px solid var(--accent);
+      border-radius: 3mm;
+      background: rgba(255,255,255,.78);
+    }
+    .verdict strong { display: block; font-size: 15px; letter-spacing: -.02em; }
+    .verdict p { margin: 1mm 0 0; color: var(--muted); font-size: 9.5px; line-height: 1.45; }
+    .verdict .rule { border-left: 1px solid var(--line); padding-left: 4mm; }
+    .content { display: grid; grid-template-columns: 1.15fr .85fr; gap: 4mm; min-height: 0; }
+    .panel { background: rgba(255,255,255,.82); border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm; }
+    h2 { margin: 0 0 2.5mm; font-size: 12px; letter-spacing: -.02em; }
+    .flow { display: grid; grid-template-columns: 1fr 8mm 1fr 8mm 1fr; align-items: stretch; }
+    .phase { border-radius: 2.5mm; padding: 3mm; min-height: 42mm; }
+    .phase .n { font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .72; }
+    .phase h3 { margin: 1.5mm 0; font-size: 13px; }
+    .phase p { margin: 0; font-size: 9px; line-height: 1.45; }
+    .phase ul { margin: 2mm 0 0; padding-left: 4mm; font-size: 8.5px; line-height: 1.45; }
+    .oss { background: var(--oss-soft); border: 1px solid #b9dfd5; color: #104f45; }
+    .scalar { background: var(--scalar-soft); border: 1px solid #d6c5ec; color: #543579; }
+    .verify { background: var(--vector-soft); border: 1px solid #c5d8f1; color: #174b8b; }
+    .arrow { display: grid; place-items: center; color: #8994a7; font-size: 20px; font-weight: 700; }
+    .repeat {
+      margin-top: 3mm;
+      border: 1px dashed #9aa8ba;
+      border-radius: 2.5mm;
+      padding: 2.5mm 3mm;
+      font-size: 9px;
+      line-height: 1.45;
+      color: #46546b;
+      background: #fafbfc;
+    }
+    .repeat b { color: var(--ink); }
+    table { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+    th { color: var(--muted); font-weight: 700; text-align: right; padding: 1.7mm 1.2mm; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; }
+    td { text-align: right; padding: 1.9mm 1.2mm; border-bottom: 1px solid #edf0f4; }
+    tr.focus td { background: #f4effb; color: #513175; font-weight: 700; }
+    .savings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; margin-top: 3mm; }
+    .metric { border-radius: 2mm; padding: 2.5mm; background: #f3f5f8; text-align: center; }
+    .metric b { display: block; font-size: 16px; line-height: 1; color: var(--scalar); }
+    .metric span { display: block; margin-top: 1.2mm; color: var(--muted); font-size: 8px; }
+    .note { margin-top: 2.5mm; color: var(--muted); font-size: 8px; line-height: 1.45; }
+    footer { display: grid; grid-template-columns: 1.2fr .8fr; gap: 4mm; }
+    .guardrails, .limits { border-top: 1px solid var(--line); padding-top: 2.5mm; }
+    footer h2 { margin-bottom: 1.5mm; }
+    .checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5mm 4mm; font-size: 8.5px; line-height: 1.35; }
+    .check::before { content: "✓"; color: var(--oss); font-weight: 900; margin-right: 1.5mm; }
+    .limits p { margin: 0; color: var(--muted); font-size: 8.5px; line-height: 1.5; }
+    .badge { display: inline-block; padding: .8mm 1.8mm; border-radius: 99px; background: #18243a; color: white; font-size: 8px; font-weight: 800; }
+    @media screen and (max-width: 1120px) {
+      .sheet { transform-origin: top left; }
+    }
+    @media print {
+      html, body { width: 297mm; height: 210mm; background: white; }
+      .sheet { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <div>
+        <div class="eyebrow">VectorBuild v1.2.0-vectorbuild.19 · Final Strategy</div>
+        <h1>완성도 수렴 전략: Ossature 먼저, Scalar 두 번째</h1>
+      </div>
+      <div class="meta">Luna low · Vector Mode ON<br>Airport Twin 4조건 결과 감사 · 2026-08-27<br><span class="badge">ONE-PAGE FINAL</span></div>
+    </header>
+
+    <section class="verdict">
+      <div>
+        <strong>최종 권고: 한 반복 안에서 두 도구를 순차 사용한다.</strong>
+        <p>Ossature가 작은 작업 유닛으로 기능·구조를 먼저 안정화하고, Scalar가 완성된 전체 앱의 누락·모순·퇴행을 두 번째 품질 패스로 수정한다. 동시에 경쟁시키는 상시 both-on 루프가 아니다.</p>
+      </div>
+      <div class="rule">
+        <strong>전역 권한은 그대로</strong>
+        <p>SMD/AMD/VMD가 유일한 canonical spec이며, VectorBuild가 최종 검증과 불변 Receipt를 만든다. 전역 NEXT/DONE은 TodoGate만 결정한다. 새 설치 기본값은 둘 다 OFF다.</p>
+      </div>
+    </section>
+
+    <section class="content">
+      <article class="panel">
+        <h2>단계형 하이브리드 반복</h2>
+        <div class="flow">
+          <div class="phase oss">
+            <div class="n">Pass 1 · Build</div>
+            <h3>Ossature</h3>
+            <p>Spec을 원자적 유닛으로 계획하고 구현을 먼저 수렴시킨다.</p>
+            <ul><li>작고 명확한 compile unit</li><li>유닛별 validate / verify / fix</li><li>영향 범위만 증분 수정</li></ul>
+          </div>
+          <div class="arrow">→</div>
+          <div class="phase scalar">
+            <div class="n">Pass 2 · Refine</div>
+            <h3>Scalar</h3>
+            <p>안정된 전체 결과를 보고 제품 수준의 잔여 결함을 수정한다.</p>
+            <ul><li>누락·모순·backdrift 탐색</li><li>UX·상태·경계값 전체 감사</li><li>재현 가능한 수정만 반영</li></ul>
+          </div>
+          <div class="arrow">→</div>
+          <div class="phase verify">
+            <div class="n">Gate · Evidence</div>
+            <h3>VectorBuild</h3>
+            <p>자기점수가 아닌 독립 증거로 결과를 판정한다.</p>
+            <ul><li>전체 회귀·브라우저·API 검증</li><li>불변 Receipt 기록</li><li>TodoGate NEXT / DONE</li></ul>
+          </div>
+        </div>
+        <div class="repeat"><b>NEXT이면:</b> 재현된 실패를 acceptance criteria로 SMD/AMD/VMD에 반영 → 영향 유닛을 Ossature가 다시 수정 → Scalar가 두 번째 전체 품질 패스 → 전체 회귀검증. <b>DONE은 미해결 Receipt 0과 모든 독립 게이트 통과일 때만.</b></div>
+      </article>
+
+      <aside class="panel">
+        <h2>관측 근거 · 동일 프롬프트 단일 실행</h2>
+        <table aria-label="Airport Twin four-way benchmark">
+          <thead><tr><th>조건</th><th>공식</th><th>시간</th><th>턴</th><th>입력 토큰</th></tr></thead>
+          <tbody>
+            <tr><td>둘 다 OFF</td><td>81</td><td>288s</td><td>19</td><td>63,365</td></tr>
+            <tr><td>Ossature</td><td>83</td><td>301s</td><td>32</td><td>123,578</td></tr>
+            <tr><td>Scalar</td><td>83</td><td>2,147s</td><td>306</td><td>5,139,975</td></tr>
+            <tr class="focus"><td>동시 both-on</td><td>83</td><td>1,271s</td><td>165</td><td>1,792,173</td></tr>
+          </tbody>
+        </table>
+        <div class="savings">
+          <div class="metric"><b>−40.8%</b><span>Scalar 대비 시간</span></div>
+          <div class="metric"><b>−46.1%</b><span>Scalar 대비 턴</span></div>
+          <div class="metric"><b>−65.1%</b><span>Scalar 대비 입력</span></div>
+        </div>
+        <p class="note">기존 동시 both-on만으로도 Ossature가 Scalar의 탐색 비용을 크게 압축했다. 최종 전략은 이 보조 효과를 유지하되, Ossature의 구조화와 Scalar의 전역 수정을 시간상 분리해 상태 충돌과 중복 탐색을 줄이는 설계다. 이 순차 전략의 수치는 아직 별도 벤치로 측정하지 않았다.</p>
+      </aside>
+    </section>
+
+    <footer>
+      <section class="guardrails">
+        <h2>완벽에 가까워지는 종료 기준</h2>
+        <div class="checks"><div class="check">미해결 Receipt 0</div><div class="check">전체 회귀 통과</div><div class="check">API 경계조합 통과</div><div class="check">reset / restore 일치</div><div class="check">브라우저·모바일·접근성</div><div class="check">복수 seed에서 기준 유지</div></div>
+      </section>
+      <section class="limits">
+        <h2>해석 한계</h2>
+        <p>4조건은 각각 한 번의 유효 실행이다. 위 절감률은 관측 사실이지만 순차 Ossature→Scalar의 평균 승률을 직접 증명하지 않는다. 따라서 전략 채택과 별개로 독립 검증이 항상 최종 판정자다.</p>
+      </section>
+    </footer>
+  </main>
+</body>
+</html>

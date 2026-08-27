@@ -6,19 +6,47 @@ benchmark reports, and runnable showcase applications. Source development and
 release builds are performed in the authoritative VectorBuild source repository;
 this repository is distribution-only.
 
-## Latest release: v1.2.0-vectorbuild.19
+## Latest release: v1.2.0-vectorbuild.19a
 
-[`v1.2.0-vectorbuild.19`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19)
+[`v1.2.0-vectorbuild.19a`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19a)
 is available for macOS arm64, Linux arm64, and Windows x86_64.
 
 The three archives are the same validated artifacts published by the
 authoritative release. Download the archive for your platform together with its
-platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19.txt`.
+platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19a.txt`.
 
 The packages are currently unsigned and are not Apple-notarized or Windows
 code-signed. SHA-256 verification is therefore required before extraction.
 
-## What changed after the prior public 17e release
+### v19a local-MCP reliability hotfix
+
+- Scalar read calls keep a 5-second bound, while canonical SQLite ledger writes
+  receive 45 seconds so a valid 30-second writer wait is not misreported as an
+  MCP bootstrap timeout.
+- Workspace hashing no longer holds the Scalar ledger connection; canonical
+  revisions are rechecked immediately before commit.
+- The host-owned Scalar evaluator keeps the session's currently selected model,
+  but asks compatible Chat Completions providers for a short non-thinking JSON
+  judgment. This fixes local Qwen/SGLang score runs that previously spent the
+  entire bounded output grant on reasoning. It is request shaping, not a
+  Scalar-specific model pin.
+- Ossature is pinned to the independent private v0.3.1 zero-runtime-dependency
+  bundle and installs locally without GitHub or PyPI downloads.
+- macOS/Linux use local Python 3.11+; Windows can install with `install.cmd` and
+  Python alone, with no PowerShell requirement.
+- Fresh Scalar and Ossature registrations remain OFF and quiet. TodoGate, Vector
+  Memory, final verification, immutable Receipt, workspace fencing, and recovery
+  ownership are unchanged.
+
+The final macOS package was also installed into an isolated home and exercised
+against the selected local Qwen 27B route. Scalar-only repaired two verifier
+failures and reached 42/42 assertions with one persisted score round. With both
+MCPs enabled, Qwen produced and repaired canonical SMD/AMD/VMD, passed Ossature's
+deterministic validation, produced a `VERIFY PASS` app, and persisted a Scalar
+round. Linux and Windows archives were cross-built and statically inspected on
+the Mac; those statements do not claim target-host execution.
+
+## v19 foundation: what changed after the prior public 17e release
 
 Public v19 includes both the v18 Native Gateway recovery work and the v19
 optional-MCP packaging work.
@@ -106,20 +134,24 @@ These are generated-app findings, not VectorBuild runtime defect claims.
 Read the detailed Korean summary in
 [`docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md`](docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md).
 The release also provides the
-[screenshot-rich HTML audit](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
+[one-page final strategy report](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
 and its
 [evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
 
 ## Recommended defaults
 
 - Fresh installation: Scalar OFF, Ossature OFF.
-- Practical structured-build opt-in: Ossature only, followed by VectorBuild
-  final verification and Receipt.
-- If time and tokens are effectively unlimited: Scalar only can explore a
-  higher refinement ceiling, but deterministic boundary and browser gates must
-  override Scalar's internal score.
-- Scalar + Ossature is not automatically best. In both measured tasks it added
-  review cost without increasing the independent score.
+- Final refinement workflow: run Ossature first to converge small, explicit
+  build units; then run Scalar as the second whole-product quality and correction
+  pass; finally let VectorBuild perform independent verification and issue the
+  immutable Receipt.
+- This is a staged hybrid, not an always-concurrent both-on loop. TodoGate alone
+  decides whether verified residual failures require another Ossature -> Scalar
+  cycle or the work is DONE.
+- The Airport Twin run showed that adding Ossature to Scalar reduced observed
+  time by 40.8%, turns by 46.1%, and input tokens by 65.1%. The staged ordering
+  is the final design recommendation, but has not yet received a separate
+  benchmark score.
 
 ## Existing reports and showcase apps
 

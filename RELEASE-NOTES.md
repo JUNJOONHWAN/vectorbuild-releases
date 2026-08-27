@@ -1,3 +1,61 @@
+# VectorBuild v1.2.0-vectorbuild.19a
+
+Hotfix release for local Scalar/Ossature operation on macOS, Linux, and Windows.
+The authoritative source commit is `0f437b4298d7efd94e6a3d78a9f44c1bc5e1e5af`.
+
+## Scalar on contended local machines
+
+- Fast read-only Scalar MCP stages retain a 5-second timeout.
+- Canonical ledger writes (`scalar_init`, policy/rubric mutation, and
+  `scalar_close_round`) use a bounded 45-second timeout, consistent with the
+  SQLite 30-second writer wait.
+- Workspace digest calculation occurs outside the ledger connection, followed
+  by canonical revision validation immediately before commit.
+- The Scalar evaluator still uses the same model selected for the main Vector
+  session and tasks. On Chat Completions routes it requests
+  `enable_thinking=false` for the one bounded JSON judgment, preventing local
+  Qwen/SGLang from consuming the full score grant in reasoning. Responses API
+  routing is unchanged, and no Scalar model pin is introduced.
+
+## Offline optional MCPs
+
+- Packages pin independent private `vectorbuild-ossature-mcp v0.3.1` by exact
+  SHA-256. Its installed runtime has no third-party Python dependencies.
+- macOS and Linux install from the bundled source with local Python 3.11+ and no
+  network package download.
+- Windows supports CMD plus local Python; PowerShell is optional.
+- New Scalar and Ossature registrations are both OFF. Disabled runs do not start
+  evaluators or emit ordinary Scalar/Ossature progress noise.
+
+## Preserved authority
+
+- TodoGate alone decides global NEXT/DONE.
+- Vector Memory remains retrieval/evidence memory.
+- VectorBuild performs final verification and immutable Receipt remains final
+  evidence.
+- Workspace fencing and recovery behavior are unchanged.
+
+## Validation boundary
+
+- Production builds are created on macOS for macOS arm64, Linux arm64, and
+  Windows x86_64.
+- Actual Qwen 27B runtime canaries run on macOS. Linux and Windows assets receive
+  package/static validation; native Windows execution remains a Windows-host
+  gate.
+- The isolated final macOS package reported `grok v1.2.0-vectorbuild.19a
+  (0f437b42)`. In the Scalar-only canary, Qwen repaired two failed checks and the
+  final Node verifier passed 42/42; Scalar persisted one round with three scored
+  roots. In the both-on canary, Qwen repaired its initial VMD syntax, deterministic
+  SMD/AMD/VMD validation passed, the generated app reported `VERIFY PASS`, and
+  Scalar persisted one round with four scored roots.
+- The request probe observed Scalar's bounded evaluator requests carrying
+  `chat_template_kwargs={"enable_thinking":false}` at 1,536/1,024-token grants,
+  while the selected model remained `Qwen3.8-27B-NVFP4`. The probe supplied the
+  same setting only to main-agent requests because this SGLang route ignored the
+  textual `/no_think` marker; it did not manufacture the Scalar setting.
+
+---
+
 # VectorBuild v1.2.0-vectorbuild.19
 
 Public catch-up release containing the v18 Native Gateway recovery changes and
@@ -71,10 +129,16 @@ generated-app findings, not VectorBuild runtime defects.
 ## Selection guidance
 
 - Default: both optional MCPs OFF.
-- Practical structured-build opt-in: Ossature only.
-- Unlimited time/tokens: Scalar only can pursue a higher refinement ceiling,
-  but independent deterministic and browser verification remains mandatory.
-- Both-on is an explicit deep-review mode, not a guaranteed best-quality path.
+- Final refinement workflow: Ossature first for bounded build-unit convergence,
+  then Scalar for whole-product gap, contradiction, backdrift, and correction.
+- VectorBuild performs the final independent regression/browser/API verification,
+  immutable Receipt is the evidence, and TodoGate alone decides NEXT/DONE.
+- Repeat the same Ossature -> Scalar ordering only when verified residual defects
+  remain. This is staged use, not an always-concurrent both-on loop.
+- In the measured concurrent run, adding Ossature to Scalar reduced time by
+  40.8%, turns by 46.1%, and input tokens by 65.1%. The sequential ordering is a
+  design recommendation derived from those results and has not yet been measured
+  as a fifth benchmark condition.
 
 ## Distribution and verification
 
@@ -87,7 +151,7 @@ generated-app findings, not VectorBuild runtime defects.
 ## Reports and evidence
 
 - [Detailed Korean benchmark summary](https://github.com/JUNJOONHWAN/vectorbuild-releases/blob/main/docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md)
-- [Screenshot-rich full HTML audit](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
+- [One-page final strategy report](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
 - [Full audit evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip)
 - [Benchmark receipt JSON](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/benchmark-receipt.json)
 - [Deep app audit JSON](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/deep-app-audit.json)
