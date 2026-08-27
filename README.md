@@ -133,6 +133,9 @@ These are generated-app findings, not VectorBuild runtime defect claims.
 
 Read the detailed Korean summary in
 [`docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md`](docs/LUNA_LOW_AIRPORT_TWIN_FOUR_WAY_RESULT_AUDIT_20260827.ko.md).
+The release-specific macOS Qwen measurements, three-component architecture, and
+token-efficiency analysis are in
+[`docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md`](docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md).
 The release also provides the
 [one-page final strategy report](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
 and its
@@ -148,15 +151,18 @@ and its
 - This is a staged hybrid, not an always-concurrent both-on loop. TodoGate alone
   decides whether verified residual failures require another Ossature -> Scalar
   cycle or the work is DONE.
-- The Airport Twin run showed that adding Ossature to Scalar reduced observed
+- The Airport Twin concurrent run showed that adding Ossature to Scalar reduced observed
   time by 40.8%, turns by 46.1%, and input tokens by 65.1%. The staged ordering
-  is the final design recommendation, but has not yet received a separate
-  benchmark score.
+  was then measured separately: Ossature first and Scalar second used 879.489
+  seconds, 116 turns, and 704,542 input tokens. It removed all 512 observed API
+  boundary failures but still finished at an independent 82/100 because UI
+  synchronization and accessibility defects remained.
 
 ## Existing reports and showcase apps
 
 - [Grok Build vs VectorBuild seven-task report](docs/GROK46_GROKBUILD_VS_VECTORBUILD_SEVEN_TASK_20260818.ko.html)
 - [Scalar airport rate-limit observation](docs/SCALAR_AIRPORT_RATE_LIMIT_PARTIAL_20260820.ko.html)
+- [VectorBuild 19a macOS Qwen MCP architecture and token-efficiency report](docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md)
 - [Volcano Dynamics Lab](showcase/volcano-dynamics-lab/index.html)
 - [Airport Ground Operations Digital Twin](showcase/airport-ground-operations-digital-twin/index.html)
 - [Starlight Story Garden](showcase/starlight-story-garden/index.html)

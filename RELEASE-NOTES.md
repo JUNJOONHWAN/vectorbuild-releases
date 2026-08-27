@@ -54,6 +54,10 @@ The authoritative source commit is `0f437b4298d7efd94e6a3d78a9f44c1bc5e1e5af`.
   same setting only to main-agent requests because this SGLang route ignored the
   textual `/no_think` marker; it did not manufacture the Scalar setting.
 
+Detailed macOS Qwen measurements, the VectorBuild/Scalar/Ossature authority
+diagram, and the cross-benchmark token-efficiency analysis are published in
+[`docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md`](docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md).
+
 ---
 
 # VectorBuild v1.2.0-vectorbuild.19
