@@ -6,22 +6,47 @@ benchmark reports, and runnable showcase applications. Source development and
 release builds are performed in the authoritative VectorBuild source repository;
 this repository is distribution-only.
 
-## Latest release: v1.2.0-vectorbuild.19d
+## Latest release: v1.2.0-vectorbuild.19e
 
-[`v1.2.0-vectorbuild.19d`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19d)
+[`v1.2.0-vectorbuild.19e`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19e)
 is available for macOS arm64, Linux arm64, and Windows x86_64.
 
 The three archives are the same validated artifacts published by the
 authoritative release. Download the archive for your platform together with its
-platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19d.txt`.
+platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19e.txt`.
 
 The packages are currently unsigned and are not Apple-notarized or Windows
 code-signed. SHA-256 verification is therefore required before extraction.
 
 The flawed public 19, 19a, 19b, and 19c packages and tags were withdrawn. Their
-changes are accumulated in 19d below; they are not omitted from the history.
+changes are accumulated below; they are not omitted from the history. 19d is
+retained as a superseded historical release, while new installations should use
+19e.
 
-### v19d Scalar structured-output correction
+### v19e Scalar workspace-digest stability correction
+
+- Scalar 0.4.2 no longer treats one unreadable workspace entry as a fatal
+  bootstrap or scoring error. Permission-denied files, inaccessible directories,
+  disappearing entries, and files changing during a read are skipped per entry.
+- Office `~$` locks, LibreOffice `.~lock...#` files, and `.tmp`, `.temp`, `.swp`,
+  `.swo`, `.part`, and `.crdownload` files are always excluded.
+- Completed file bytes enter the workspace digest only after identity, size,
+  mtime, and ctime are stable. Normal product-file changes therefore still
+  invalidate stale scores.
+- Skip details are bounded to a count, the first 64 path/reason entries, and a
+  truncation flag. This is diagnostic evidence, not a second canonical state.
+- Scalar and Ossature remain independent local MCPs, registered OFF by default.
+  TodoGate, Vector Memory, final verification, immutable Receipt, workspace
+  fencing, and rewind/recovery ownership are unchanged.
+
+The final macOS arm64 archive was installed into an isolated home. Core and
+Native Gateway version/source/protocol checks passed, Scalar reported version
+0.4.2 and seven MCP tools, and an actual mode-000 Excel file was skipped as
+`PermissionError` without changing the clean digest. Ossature 0.3.1 health also
+passed. Linux arm64 and Windows x86_64 were cross-built and statically inspected
+on the Mac; this does not claim physical target-host execution.
+
+### Carried forward from v19d: Scalar structured-output correction
 
 - Scalar's tool-free evaluator now receives a JSON Schema through the selected
   provider. Local OpenAI-compatible Qwen/vLLM/SGLang can use provider-native
@@ -53,7 +78,7 @@ changes are accumulated in 19d below; they are not omitted from the history.
 - Existing 19a `.sqlite3` configuration remains accepted. If a legacy database
   exists, it is imported once in read-only mode and left untouched; unreadable
   legacy files are preserved and reported instead of blocking MCP bootstrap.
-- Scalar 0.4.1 and Ossature 0.3.1 remain optional and OFF by default. TodoGate
+- Scalar 0.4.2 and Ossature 0.3.1 remain optional and OFF by default. TodoGate
   remains the only global NEXT/DONE authority; Vector Memory, final
   verification, immutable Receipt, workspace fencing, and rewind/recovery
   ownership are unchanged.
@@ -61,7 +86,7 @@ changes are accumulated in 19d below; they are not omitted from the history.
 The final macOS arm64 package was installed into an isolated home and both
 optional MCP registrations were confirmed disabled. The packaged Scalar server
 completed an actual MCP stdio initialize/tools handshake and reported version
-0.4.1 with `storage.backend=markdown` and the exact workspace-local state path.
+0.4.2 with `storage.backend=markdown` and the exact workspace-local state path.
 Linux arm64 and Windows x86_64 were cross-built and statically inspected
 on the Mac; this does not claim target-host execution.
 
@@ -195,7 +220,7 @@ token-efficiency analysis are in
 The release also provides the
 [one-page final strategy report](docs/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
 and its
-[evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19d/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
+[evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19e/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
 
 ## Recommended defaults
 
