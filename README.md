@@ -6,19 +6,45 @@ benchmark reports, and runnable showcase applications. Source development and
 release builds are performed in the authoritative VectorBuild source repository;
 this repository is distribution-only.
 
-## Latest release: v1.2.0-vectorbuild.19a
+## Latest release: v1.2.0-vectorbuild.19c
 
-[`v1.2.0-vectorbuild.19a`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19a)
+[`v1.2.0-vectorbuild.19c`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19c)
 is available for macOS arm64, Linux arm64, and Windows x86_64.
 
 The three archives are the same validated artifacts published by the
 authoritative release. Download the archive for your platform together with its
-platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19a.txt`.
+platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19c.txt`.
 
 The packages are currently unsigned and are not Apple-notarized or Windows
 code-signed. SHA-256 verification is therefore required before extraction.
 
-### v19a local-MCP reliability hotfix
+### v19c Scalar Markdown-ledger hotfix
+
+- Scalar no longer keeps canonical state in a file-backed SQLite database.
+  Its only durable state is the compact
+  `.vectorbuild/scalar/manifest.md` plus immutable
+  `.vectorbuild/scalar/rounds/NNNNNN-<event>.md` records.
+- The short publish step uses a bounded cross-process lock, same-directory
+  temporary file, `fsync`, and atomic rename. There is no persistent SQLite
+  WAL, SHM, journal transition, or concurrent database reader/writer path.
+- Each round stores deterministic changed rows and a SHA-256 link to the prior
+  record. A truncated tail is preserved and skipped, then Scalar resumes from
+  the last valid record.
+- Existing 19a `.sqlite3` configuration remains accepted. If a legacy database
+  exists, it is imported once in read-only mode and left untouched; unreadable
+  legacy files are preserved and reported instead of blocking MCP bootstrap.
+- Scalar 0.4.0 and Ossature 0.3.1 remain optional and OFF by default. TodoGate
+  remains the only global NEXT/DONE authority; Vector Memory, final
+  verification, immutable Receipt, workspace fencing, and rewind/recovery
+  ownership are unchanged.
+
+The final macOS arm64 package was installed into an isolated home and both
+optional MCP registrations were confirmed disabled. The packaged Scalar server
+completed an actual MCP stdio initialize/tools handshake and reported version
+0.4.0. Linux arm64 and Windows x86_64 were cross-built and statically inspected
+on the Mac; this does not claim target-host execution.
+
+### Previous release: v19a local-MCP reliability hotfix
 
 - Scalar read calls keep a 5-second bound, while canonical SQLite ledger writes
   receive 45 seconds so a valid 30-second writer wait is not misreported as an
