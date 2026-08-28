@@ -6,19 +6,39 @@ benchmark reports, and runnable showcase applications. Source development and
 release builds are performed in the authoritative VectorBuild source repository;
 this repository is distribution-only.
 
-## Latest release: v1.2.0-vectorbuild.19c
+## Latest release: v1.2.0-vectorbuild.19d
 
-[`v1.2.0-vectorbuild.19c`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19c)
+[`v1.2.0-vectorbuild.19d`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19d)
 is available for macOS arm64, Linux arm64, and Windows x86_64.
 
 The three archives are the same validated artifacts published by the
 authoritative release. Download the archive for your platform together with its
-platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19c.txt`.
+platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19d.txt`.
 
 The packages are currently unsigned and are not Apple-notarized or Windows
 code-signed. SHA-256 verification is therefore required before extraction.
 
-### v19c Scalar Markdown-ledger hotfix
+The flawed public 19, 19a, 19b, and 19c packages and tags were withdrawn. Their
+changes are accumulated in 19d below; they are not omitted from the history.
+
+### v19d Scalar structured-output correction
+
+- Scalar's tool-free evaluator now receives a JSON Schema through the selected
+  provider. Local OpenAI-compatible Qwen/vLLM/SGLang can use provider-native
+  structured output without a Scalar-specific model pin.
+- The host deterministically repairs the observed failure shape only when
+  removing exactly one redundant closing brace produces a complete JSON object.
+  The result must still cover every current root and criterion with evidence;
+  missing values are never invented and stale scores are never substituted.
+- Raw Scalar gate text now states the real contract: the evaluator only returns
+  JSON, while the VectorBuild host alone calls `scalar_init`, rubric/policy
+  mutation, and `scalar_close_round`. The evaluator must not query Markdown,
+  SQLite, or a relative-path ledger.
+- A live DGX `Qwen3.8-27B-NVFP4` vLLM canary accepted the JSON Schema and returned
+  mechanically valid root 0 / criterion 0 / score 100 JSON with no reasoning
+  tokens. This is a compatibility canary, not a model pin.
+
+### Carried forward from v19c: Scalar Markdown ledger
 
 - Scalar no longer keeps canonical state in a file-backed SQLite database.
   Its only durable state is the compact
@@ -33,7 +53,7 @@ code-signed. SHA-256 verification is therefore required before extraction.
 - Existing 19a `.sqlite3` configuration remains accepted. If a legacy database
   exists, it is imported once in read-only mode and left untouched; unreadable
   legacy files are preserved and reported instead of blocking MCP bootstrap.
-- Scalar 0.4.0 and Ossature 0.3.1 remain optional and OFF by default. TodoGate
+- Scalar 0.4.1 and Ossature 0.3.1 remain optional and OFF by default. TodoGate
   remains the only global NEXT/DONE authority; Vector Memory, final
   verification, immutable Receipt, workspace fencing, and rewind/recovery
   ownership are unchanged.
@@ -41,10 +61,19 @@ code-signed. SHA-256 verification is therefore required before extraction.
 The final macOS arm64 package was installed into an isolated home and both
 optional MCP registrations were confirmed disabled. The packaged Scalar server
 completed an actual MCP stdio initialize/tools handshake and reported version
-0.4.0. Linux arm64 and Windows x86_64 were cross-built and statically inspected
+0.4.1 with `storage.backend=markdown` and the exact workspace-local state path.
+Linux arm64 and Windows x86_64 were cross-built and statically inspected
 on the Mac; this does not claim target-host execution.
 
-### Previous release: v19a local-MCP reliability hotfix
+### Carried forward from v19b: Native Codex continuation auth refresh
+
+- Dynamic-tool continuation resume reconciles cached ChatGPT account state
+  before delivering tool output.
+- A stale account performs exactly one forced token refresh and must then pass
+  the existing ChatGPT-only validation.
+- Token material remains inside the isolated Native Gateway runtime boundary.
+
+### Carried forward from v19a: local-MCP reliability hotfix
 
 - Scalar read calls keep a 5-second bound, while canonical SQLite ledger writes
   receive 45 seconds so a valid 30-second writer wait is not misreported as an
@@ -163,9 +192,9 @@ The release-specific macOS Qwen measurements, three-component architecture, and
 token-efficiency analysis are in
 [`docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md`](docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md).
 The release also provides the
-[one-page final strategy report](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
+[one-page final strategy report](docs/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
 and its
-[evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
+[evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19d/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
 
 ## Recommended defaults
 
