@@ -75,9 +75,10 @@ on the Mac; this does not claim target-host execution.
 
 ### Carried forward from v19a: local-MCP reliability hotfix
 
-- Scalar read calls keep a 5-second bound, while canonical SQLite ledger writes
-  receive 45 seconds so a valid 30-second writer wait is not misreported as an
-  MCP bootstrap timeout.
+- At the 19a stage, Scalar read calls kept a 5-second bound while its then-
+  canonical SQLite ledger writes received 45 seconds, so a valid 30-second
+  writer wait was not misreported as an MCP bootstrap timeout. The 19c Markdown
+  ledger subsequently superseded that SQLite writer path.
 - Workspace hashing no longer holds the Scalar ledger connection; canonical
   revisions are rechecked immediately before commit.
 - The host-owned Scalar evaluator keeps the session's currently selected model,
