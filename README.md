@@ -6,7 +6,31 @@ benchmark reports, and runnable showcase applications. Source development and
 release builds are performed in the authoritative VectorBuild source repository;
 this repository is distribution-only.
 
-## Latest release: v1.2.0-vectorbuild.19a
+## Latest compatibility update: v1.2.0-vectorbuild.20
+
+[Download the v20 core update](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.20)
+for an existing macOS arm64 or Linux arm64 installation. It restores Grok
+subscription inference that was rejected with HTTP 426 because the old client
+reported version 1.0.3. The service compatibility version is now 1.0.62.
+
+Both targets are built on macOS arm64. Real Grok 4.7 inference, file-tool use,
+and tool-result continuation passed on macOS and DGX/Linux. Configuration,
+authentication and native gateways are preserved by the update.
+
+See the [v20 update guide](docs/releases/v1.2.0-vectorbuild.20.md) for checksums,
+installation and validation details. This is a core-only update for existing
+installations; it does not claim a full import of upstream 1.0.62 features.
+
+### Full installers
+
+The latest complete three-platform installer release remains
+[v1.2.0-vectorbuild.19e](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19e).
+For a new Mac/Linux installation, install v19e first and apply the v20 core
+update. Windows remains on the v19e installer; no Windows v20 artifact is
+published. The GitHub full-installer `latest` designation remains on v19e.
+
+## v19a release notes (historical)
+
 
 [`v1.2.0-vectorbuild.19a`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19a)
 is available for macOS arm64, Linux arm64, and Windows x86_64.
