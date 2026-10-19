@@ -21,32 +21,104 @@ See the [v20 update guide](docs/releases/v1.2.0-vectorbuild.20.md) for checksums
 installation and validation details. This is a core-only update for existing
 installations; it does not claim a full import of upstream 1.0.62 features.
 
-### Full installers
+## Full installers: v1.2.0-vectorbuild.19e
 
-The latest complete three-platform installer release remains
-[v1.2.0-vectorbuild.19e](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19e).
-For a new Mac/Linux installation, install v19e first and apply the v20 core
-update. Windows remains on the v19e installer; no Windows v20 artifact is
-published. The GitHub full-installer `latest` designation remains on v19e.
-
-## v19a release notes (historical)
-
-
-[`v1.2.0-vectorbuild.19a`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19a)
+[`v1.2.0-vectorbuild.19e`](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/tag/v1.2.0-vectorbuild.19e)
 is available for macOS arm64, Linux arm64, and Windows x86_64.
 
 The three archives are the same validated artifacts published by the
 authoritative release. Download the archive for your platform together with its
-platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19a.txt`.
+platform checksum, or use `SHA256SUMS-v1.2.0-vectorbuild.19e.txt`.
 
 The packages are currently unsigned and are not Apple-notarized or Windows
 code-signed. SHA-256 verification is therefore required before extraction.
 
-### v19a local-MCP reliability hotfix
+The flawed public 19, 19a, 19b, and 19c packages and tags were withdrawn. Their
+changes are accumulated below; they are not omitted from the history. 19d is
+retained as a superseded historical release, while new installations should use
+19e.
 
-- Scalar read calls keep a 5-second bound, while canonical SQLite ledger writes
-  receive 45 seconds so a valid 30-second writer wait is not misreported as an
-  MCP bootstrap timeout.
+### v19e Scalar workspace-digest stability correction
+
+- Scalar 0.4.2 no longer treats one unreadable workspace entry as a fatal
+  bootstrap or scoring error. Permission-denied files, inaccessible directories,
+  disappearing entries, and files changing during a read are skipped per entry.
+- Office `~$` locks, LibreOffice `.~lock...#` files, and `.tmp`, `.temp`, `.swp`,
+  `.swo`, `.part`, and `.crdownload` files are always excluded.
+- Completed file bytes enter the workspace digest only after identity, size,
+  mtime, and ctime are stable. Normal product-file changes therefore still
+  invalidate stale scores.
+- Skip details are bounded to a count, the first 64 path/reason entries, and a
+  truncation flag. This is diagnostic evidence, not a second canonical state.
+- Scalar and Ossature remain independent local MCPs, registered OFF by default.
+  TodoGate, Vector Memory, final verification, immutable Receipt, workspace
+  fencing, and rewind/recovery ownership are unchanged.
+
+The final macOS arm64 archive was installed into an isolated home. Core and
+Native Gateway version/source/protocol checks passed, Scalar reported version
+0.4.2 and seven MCP tools, and an actual mode-000 Excel file was skipped as
+`PermissionError` without changing the clean digest. Ossature 0.3.1 health also
+passed. Linux arm64 and Windows x86_64 were cross-built and statically inspected
+on the Mac; this does not claim physical target-host execution.
+
+### Carried forward from v19d: Scalar structured-output correction
+
+- Scalar's tool-free evaluator now receives a JSON Schema through the selected
+  provider. Local OpenAI-compatible Qwen/vLLM/SGLang can use provider-native
+  structured output without a Scalar-specific model pin.
+- The host deterministically repairs the observed failure shape only when
+  removing exactly one redundant closing brace produces a complete JSON object.
+  The result must still cover every current root and criterion with evidence;
+  missing values are never invented and stale scores are never substituted.
+- Raw Scalar gate text now states the real contract: the evaluator only returns
+  JSON, while the VectorBuild host alone calls `scalar_init`, rubric/policy
+  mutation, and `scalar_close_round`. The evaluator must not query Markdown,
+  SQLite, or a relative-path ledger.
+- A live DGX `Qwen3.8-27B-NVFP4` vLLM canary accepted the JSON Schema and returned
+  mechanically valid root 0 / criterion 0 / score 100 JSON with no reasoning
+  tokens. This is a compatibility canary, not a model pin.
+
+### Carried forward from v19c: Scalar Markdown ledger
+
+- Scalar no longer keeps canonical state in a file-backed SQLite database.
+  Its only durable state is the compact
+  `.vectorbuild/scalar/manifest.md` plus immutable
+  `.vectorbuild/scalar/rounds/NNNNNN-<event>.md` records.
+- The short publish step uses a bounded cross-process lock, same-directory
+  temporary file, `fsync`, and atomic rename. There is no persistent SQLite
+  WAL, SHM, journal transition, or concurrent database reader/writer path.
+- Each round stores deterministic changed rows and a SHA-256 link to the prior
+  record. A truncated tail is preserved and skipped, then Scalar resumes from
+  the last valid record.
+- Existing 19a `.sqlite3` configuration remains accepted. If a legacy database
+  exists, it is imported once in read-only mode and left untouched; unreadable
+  legacy files are preserved and reported instead of blocking MCP bootstrap.
+- Scalar 0.4.2 and Ossature 0.3.1 remain optional and OFF by default. TodoGate
+  remains the only global NEXT/DONE authority; Vector Memory, final
+  verification, immutable Receipt, workspace fencing, and rewind/recovery
+  ownership are unchanged.
+
+The final macOS arm64 package was installed into an isolated home and both
+optional MCP registrations were confirmed disabled. The packaged Scalar server
+completed an actual MCP stdio initialize/tools handshake and reported version
+0.4.2 with `storage.backend=markdown` and the exact workspace-local state path.
+Linux arm64 and Windows x86_64 were cross-built and statically inspected
+on the Mac; this does not claim target-host execution.
+
+### Carried forward from v19b: Native Codex continuation auth refresh
+
+- Dynamic-tool continuation resume reconciles cached ChatGPT account state
+  before delivering tool output.
+- A stale account performs exactly one forced token refresh and must then pass
+  the existing ChatGPT-only validation.
+- Token material remains inside the isolated Native Gateway runtime boundary.
+
+### Carried forward from v19a: local-MCP reliability hotfix
+
+- At the 19a stage, Scalar read calls kept a 5-second bound while its then-
+  canonical SQLite ledger writes received 45 seconds, so a valid 30-second
+  writer wait was not misreported as an MCP bootstrap timeout. The 19c Markdown
+  ledger subsequently superseded that SQLite writer path.
 - Workspace hashing no longer holds the Scalar ledger connection; canonical
   revisions are rechecked immediately before commit.
 - The host-owned Scalar evaluator keeps the session's currently selected model,
@@ -161,9 +233,9 @@ The release-specific macOS Qwen measurements, three-component architecture, and
 token-efficiency analysis are in
 [`docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md`](docs/VECTORBUILD_19A_MAC_QWEN_MCP_ARCHITECTURE_TOKEN_EFFICIENCY_20260827.ko.md).
 The release also provides the
-[one-page final strategy report](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
+[one-page final strategy report](docs/Airport_Twin_Luna_Low_4Way_Full_Result_Audit_20260827.html)
 and its
-[evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
+[evidence bundle](https://github.com/JUNJOONHWAN/vectorbuild-releases/releases/download/v1.2.0-vectorbuild.19e/Airport_Twin_Luna_Low_4Way_Evidence_20260827.zip).
 
 ## Recommended defaults
 
